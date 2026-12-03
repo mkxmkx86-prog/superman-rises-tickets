@@ -5,7 +5,7 @@
 | 頁面 | 使用者 | 功能 |
 |---|---|---|
 | `index.html` | 家長 | 即時剩餘名額（60 席座位圖）、登記、查詢狀態、用手機末四碼取消 |
-| `admin.html` | 主任（Google 登入＋白名單） | 統計儀表板、各年級票數、名單篩選搜尋、遞補候補、取消／恢復、匯出 CSV、列印領票簽收單 |
+| `index.html#admin`（登記頁最下方「主任登入」） | 主任（Google 登入＋白名單） | 統計儀表板、各年級票數、名單篩選搜尋、遞補候補、取消／恢復、匯出 CSV、列印領票簽收單 |
 
 ## 登記規則（由 Firestore 安全規則強制執行，前端無法竄改）
 
@@ -42,7 +42,7 @@ gh repo create superman-rises-tickets --public --source . --push
 Firebase「Authentication → 設定 → 授權網域」→ 新增 `<您的帳號>.github.io`（否則主任後台無法 Google 登入）。
 
 ### 4. 開放登記
-1. 開啟 `…/admin.html`，用白名單帳號登入。
+1. 開啟 `…/#admin`（或登記頁最下方「主任登入」），用白名單帳號登入。
 2. 第一次會看到「尚未建立統計計數器」→ 按「**立即開放登記**」。
 3. 把首頁網址（`…/`）貼到班級群組即可。
 
@@ -69,7 +69,7 @@ Firebase「Authentication → 設定 → 授權網域」→ 新增 `<您的帳�
 ```powershell
 python -m http.server 5173
 ```
-開啟 <http://localhost:5173/> 與 <http://localhost:5173/admin.html>。
+開啟 <http://localhost:5173/>，後台為 <http://localhost:5173/#admin>（舊的 `admin.html` 會自動轉址）。
 
 ## 規則自動化測試（需 Java 21＋firebase-tools）
 ```powershell

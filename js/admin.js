@@ -108,7 +108,7 @@ const api = configured ? real : demo;
    ============================================================ */
 let unsubs = [];
 if (!configured) {
-  $("demoBanner").classList.remove("hide");
+  $("adminDemoBanner").classList.remove("hide");
   $("dash").classList.remove("hide");
   $("who").innerHTML = `<span>示範帳號</span>`;
   demo.watch((list, c) => { rows = list; counter = c; render(); });
@@ -180,7 +180,7 @@ function render() {
   $("kWaitP").textContent = wait.length;
   $("kCancel").textContent = off.length;
   $("ringBar").style.strokeDashoffset = 326.7 * (1 - Math.min(conf, CAP) / CAP);
-  renderSeats($("seats"), conf);
+  renderSeats($("adminSeats"), conf);
 
   if (counter && (counter.confirmed !== conf || counter.waitlist !== sumBy(rows, "waitlist"))) {
     $("recalcBtn").classList.add("btn-danger");

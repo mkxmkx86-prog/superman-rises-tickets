@@ -113,6 +113,22 @@ const api = configured ? real : demo;
 if (!configured) $("demoBanner").classList.remove("hide");
 
 /* ============================================================
+   畫面切換：網址 #admin → 主任後台（後台程式第一次進入時才載入）
+   ============================================================ */
+let adminLoaded = false;
+function route() {
+  const isAdmin = location.hash === "#admin";
+  $("publicView").classList.toggle("hide", isAdmin);
+  $("adminView").classList.toggle("hide", !isAdmin);
+  document.body.classList.toggle("admin", isAdmin);
+  document.title = isAdmin ? "《超人再起》取票統計｜主任後台" : "《超人再起》公益包場｜電影票登記";
+  if (isAdmin && !adminLoaded) { adminLoaded = true; import("./admin.js"); }
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+route();
+
+/* ============================================================
    即時名額
    ============================================================ */
 $("cap").textContent = CAP;
