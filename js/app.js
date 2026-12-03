@@ -1,4 +1,4 @@
-import { db, configured, EVENT, regId, normName, STATUS, renderSeats, makeFamilyApi, AppError } from "./common.js";
+import { db, configured, EVENT, regId, normName, STATUS, renderBulbs, makeFamilyApi, AppError } from "./common.js";
 
 const $ = (id) => document.getElementById(id);
 const CAP = EVENT.capacity;
@@ -74,8 +74,7 @@ api.watch((c) => {
   $("remain").textContent = c ? remain : "—";
   $("taken").textContent = c ? confirmed : "—";
   $("wait").textContent = c ? c.waitlist : "—";
-  $("meter").style.width = `${(confirmed / CAP) * 100}%`;
-  renderSeats($("seats"), confirmed);
+  renderBulbs([$("bulbsTop"), $("bulbsBottom")], confirmed);
   updateOpenState();
 });
 

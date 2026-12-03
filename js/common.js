@@ -35,26 +35,16 @@ export function fmtTime(ts) {
 export const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-/** 畫 60 個座位（影廳座位圖） */
-export function renderSeats(el, confirmed, capacity = EVENT.capacity) {
-  const existing = el.querySelectorAll(".seat");
-  if (existing.length === capacity) {   // 已畫過：只切換狀態，新點亮的座位才會播動畫
-    existing.forEach((s, i) => s.classList.toggle("taken", i < confirmed));
-    return;
-  }
-  const perRow = 10;
-  const rows = Math.ceil(capacity / perRow);
-  let html = "";
-  let n = 0;
-  for (let r = 0; r < rows; r++) {
-    html += `<div class="seat-row"><span class="row-tag">${String.fromCharCode(65 + r)}</span>`;
-    for (let c = 0; c < perRow && n < capacity; c++, n++) {
-      if (c === perRow / 2) html += `<span class="aisle"></span>`;
-      html += `<span class="seat ${n < confirmed ? "taken" : ""}" style="--i:${n}"></span>`;
+/** 跑馬燈：capacity 盞燈平均分配到 els，亮燈數 = 已登記票數 */
+export function renderBulbs(els, confirmed, capacity = EVENT.capacity) {
+  const per = Math.ceil(capacity / els.length);
+  els.forEach((el, k) => {
+    const from = k * per, n = Math.min(per, capacity - from);
+    if (el.children.length !== n) {
+      el.innerHTML = Array.from({ length: n }, (_, i) => `<i style="--i:${from + i}"></i>`).join("");
     }
-    html += `<span class="row-tag">${String.fromCharCode(65 + r)}</span></div>`;
-  }
-  el.innerHTML = html;
+    [...el.children].forEach((b, i) => b.classList.toggle("on", from + i < confirmed));
+  });
 }
 
 export class AppError extends Error {}

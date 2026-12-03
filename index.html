@@ -25,31 +25,81 @@
     <h1><small>公益紀錄片</small>超人再起</h1>
     <div class="motto">見光・重生・走出去</div>
     <p class="lead">每個人生命中，都可能有一段不容易的日子；但只要願意再給自己一次機會，就有可能重新看見希望。誠摯邀請華南師生及家長，一起走進電影院，看見生命的力量。</p>
+    <!-- 原創插畫：晨光升起，一大一小走向光 -->
+    <svg class="horizon" viewBox="0 0 1440 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#ffe2a6" stop-opacity=".85"/>
+          <stop offset=".35" stop-color="#f6b25e" stop-opacity=".35"/>
+          <stop offset="1" stop-color="#f0a64b" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="sun" cx="50%" cy="45%" r="55%">
+          <stop offset="0" stop-color="#fffaf0"/>
+          <stop offset=".55" stop-color="#ffe0a0"/>
+          <stop offset="1" stop-color="#f5a94f"/>
+        </radialGradient>
+        <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffe2a6" stop-opacity=".95"/>
+          <stop offset="1" stop-color="#f0a64b" stop-opacity=".15"/>
+        </linearGradient>
+        <linearGradient id="ray" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#ffd58a" stop-opacity=".22"/>
+          <stop offset="1" stop-color="#ffd58a" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <g class="rays" fill="url(#ray)">
+        <polygon points="720,178 520,-20 590,-20"/>
+        <polygon points="720,178 660,-20 700,-20"/>
+        <polygon points="720,178 740,-20 790,-20"/>
+        <polygon points="720,178 860,-20 930,-20"/>
+        <polygon points="720,178 380,40 420,10"/>
+        <polygon points="720,178 1030,10 1070,40"/>
+      </g>
+      <circle cx="720" cy="178" r="230" fill="url(#halo)"/>
+      <circle class="sun" cx="720" cy="178" r="44" fill="url(#sun)"/>
+      <g fill="none" stroke="#1d1a33" stroke-width="2" stroke-linecap="round" opacity=".55">
+        <path d="M612 120 q6 -6 12 0 q6 -6 12 0"/>
+        <path d="M646 104 q4 -4 8 0 q4 -4 8 0"/>
+      </g>
+      <path fill="#4a3c63" stroke="rgba(255,205,140,.45)" stroke-width="1.4" d="M0 178C120 160 200 150 300 158S470 140 560 146 660 166 720 172 830 148 920 142 1080 160 1180 156 1360 140 1440 150V330H0Z"/>
+      <path fill="#2f2848" d="M0 205C140 185 230 176 330 186S520 178 600 184 690 196 720 197 800 186 860 180 1050 192 1160 188 1350 176 1440 182V330H0Z"/>
+      <path fill="#1d1a33" d="M0 236C180 220 300 214 430 226S620 222 720 224 900 236 1010 228 1280 216 1440 230V330H0Z"/>
+      <polygon fill="url(#road)" points="716,198 724,198 820,330 620,330"/>
+      <g fill="#120f22">
+        <circle cx="708" cy="199" r="4.6"/>
+        <path d="M702.5 205q5.5-2.5 11 0l1.3 14h-13.6z"/>
+        <rect x="703.2" y="218.5" width="4.2" height="12" rx="2"/>
+        <rect x="709.2" y="218.5" width="4.2" height="12" rx="2"/>
+        <circle cx="726" cy="210.5" r="3.6"/>
+        <path d="M722 215q4-2 8 0l.9 9h-9.8z"/>
+        <rect x="722.8" y="223.5" width="3.3" height="7" rx="1.6"/>
+        <rect x="726.6" y="223.5" width="3.3" height="7" rx="1.6"/>
+        <path d="M713.6 208.5L722.6 217.5" stroke="#120f22" stroke-width="2.4" stroke-linecap="round"/>
+      </g>
+    </svg>
   </header>
 
   <main class="wrap lift stack">
 
     <!-- 即時名額 -->
-    <section class="card">
-      <div class="live">
-        <div>
-          <div class="screen"><span>SCREEN</span></div>
-          <div class="seats" id="seats" aria-label="座位登記情形"></div>
+    <section class="marquee" aria-label="登記名額看板">
+      <div class="bulbs" id="bulbsTop"></div>
+      <div class="marquee-body">
+        <div class="m-count">
+          <div class="m-cap">剩餘名額</div>
+          <div><span class="num" id="remain">—</span><span class="of">/ <span id="cap">60</span> 張</span></div>
         </div>
-        <div>
-          <div class="stat-big">
-            <div class="cap">剩餘名額</div>
-            <span class="num" id="remain">—</span><span class="of">/ <span id="cap">60</span> 張</span>
-          </div>
-          <div class="meter"><i id="meter"></i></div>
-          <div class="legend">
+        <div class="m-info">
+          <span class="pill ok" id="openState">登記開放中</span>
+          <div class="m-legend">
             <span>已登記 <b id="taken">—</b> 張</span>
             <span>候補 <b id="wait">—</b> 張</span>
           </div>
-          <p style="margin:16px 0 0"><span class="pill ok" id="openState">登記開放中</span></p>
-          <p class="muted" style="font-size:13.5px;margin:10px 0 0" id="deadlineText"></p>
+          <div class="m-deadline" id="deadlineText"></div>
         </div>
       </div>
+      <div class="bulbs" id="bulbsBottom"></div>
+      <div class="m-hint">每亮起一盞燈，代表已登記 1 張票</div>
     </section>
 
     <!-- 活動資訊 -->
@@ -255,9 +305,11 @@
         <div id="gradeBars" class="bars"></div>
       </div>
       <div class="card">
-        <h2 class="section-title">座位登記圖</h2>
-        <div class="screen"><span>SCREEN</span></div>
-        <div class="seats" id="adminSeats"></div>
+        <h2 class="section-title">票券燈號</h2>
+        <div class="marquee mini">
+          <div class="bulbs grid15" id="adminBulbs"></div>
+          <div class="m-hint">亮燈＝已正取的票數（共 60 盞）</div>
+        </div>
       </div>
     </section>
 

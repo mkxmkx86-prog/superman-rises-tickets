@@ -1,4 +1,4 @@
-import { app, db, configured, EVENT, STATUS, fmtTime, esc, renderSeats, makeFamilyApi, AppError, regId } from "./common.js";
+import { app, db, configured, EVENT, STATUS, fmtTime, esc, renderBulbs, makeFamilyApi, AppError, regId } from "./common.js";
 import { firebaseConfig } from "./config.js";
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
@@ -182,7 +182,7 @@ function render() {
   $("kWaitP").textContent = wait.length;
   $("kCancel").textContent = off.length;
   $("ringBar").style.strokeDashoffset = 326.7 * (1 - Math.min(conf, CAP) / CAP);
-  renderSeats($("adminSeats"), conf);
+  renderBulbs([$("adminBulbs")], conf);
 
   if (counter && (counter.confirmed !== conf || counter.waitlist !== sumBy(rows, "waitlist"))) {
     $("recalcBtn").classList.add("btn-danger");
