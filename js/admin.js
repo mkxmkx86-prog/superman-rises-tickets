@@ -133,7 +133,7 @@ if (!configured) {
       console.error(err);
       $("loginView").classList.remove("hide");
       $("dash").classList.add("hide");
-      showLoginMsg(`「${user.email}」沒有後台權限，請改用授權帳號登入。`);
+      showLoginMsg(`「${user.email}」沒有後台權限（${err.code}），請改用授權帳號登入。`);
     }));
     unsubs.push(onSnapshot(doc(db, "meta", "counter"), (s) => {
       counter = s.exists() ? s.data() : null;
@@ -154,7 +154,10 @@ function renderInit() {
   box.style.display = "block";
   box.className = "msg show info";
   box.innerHTML = `尚未建立統計計數器，家長端目前無法登記。<button class="btn btn-sm btn-dark" id="initBtn" style="margin-left:10px">立即開放登記</button>`;
-  $("initBtn").onclick = async () => { await api.init(); toast("已開放登記"); };
+  $("initBtn").onclick = async () => {
+    try { await api.init(); toast("已開放登記"); }
+    catch (e) { console.error(e); alert(`開放失敗：${e.code || ""} ${e.message}\n目前登入帳號：${getAuth(app).currentUser?.email}`); }
+  };
 }
 
 /* ============================================================
