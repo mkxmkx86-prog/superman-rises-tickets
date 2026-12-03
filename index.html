@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>《超人再起》公益包場｜電影票登記</title>
+  <meta name="description" content="華南師生及家長公益包場：公益紀錄片《超人再起》電影票實名登記。">
+  <meta name="theme-color" content="#0d1222">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='40' r='18' fill='%23f0a64b'/><path d='M32 6v10M14 14l6 6M50 14l-6 6' stroke='%23f0a64b' stroke-width='5' stroke-linecap='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="demoBanner" class="banner hide">預覽模式：尚未設定 Firebase，資料不會真的送出</div>
+
+  <header class="hero">
+    <span class="eyebrow">電影公益包場邀請</span>
+    <h1><small>公益紀錄片</small>超人再起</h1>
+    <div class="motto">見光・重生・走出去</div>
+    <p class="lead">每個人生命中，都可能有一段不容易的日子；但只要願意再給自己一次機會，就有可能重新看見希望。誠摯邀請華南師生及家長，一起走進電影院，看見生命的力量。</p>
+  </header>
+
+  <main class="wrap lift stack">
+
+    <!-- 即時名額 -->
+    <section class="card">
+      <div class="live">
+        <div>
+          <div class="screen"><span>SCREEN</span></div>
+          <div class="seats" id="seats" aria-label="座位登記情形"></div>
+        </div>
+        <div>
+          <div class="stat-big">
+            <div class="cap">剩餘名額</div>
+            <span class="num" id="remain">—</span><span class="of">/ <span id="cap">60</span> 張</span>
+          </div>
+          <div class="meter"><i id="meter"></i></div>
+          <div class="legend">
+            <span>已登記 <b id="taken">—</b> 張</span>
+            <span>候補 <b id="wait">—</b> 張</span>
+          </div>
+          <p style="margin:16px 0 0"><span class="pill ok" id="openState">登記開放中</span></p>
+          <p class="muted" style="font-size:13.5px;margin:10px 0 0" id="deadlineText"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 活動資訊 -->
+    <section>
+      <div class="ticket">
+        <div class="ticket-main">
+          <h2 class="section-title">活動資訊</h2>
+          <dl class="info-grid">
+            <div><dt>電影</dt><dd>公益紀錄片《超人再起》<br><span class="muted" style="font-weight:400;font-size:13.5px">曲全立導演</span></dd></div>
+            <div><dt>地點</dt><dd>斗六環球中華影城</dd></div>
+            <div><dt>取票</dt><dd>15:30 起<br><span class="muted" style="font-weight:400;font-size:13.5px">影廳外接待桌領取</span></dd></div>
+            <div><dt>開演</dt><dd>16:00 準時開演</dd></div>
+            <div><dt>片長</dt><dd>約 90 分鐘<br><span class="muted" style="font-weight:400;font-size:13.5px">映後交流約 10 分鐘</span></dd></div>
+            <div><dt>費用</dt><dd>全額免費</dd></div>
+          </dl>
+          <p class="thanks">特別感謝本校家長會曾鈺祥會長熱心促成，並由斗六東區扶輪社慷慨贊助公益包場。</p>
+        </div>
+        <div class="ticket-stub">
+          <div class="m">115 年 12 月</div>
+          <div class="d">13</div>
+          <div class="t">星期日 16:00</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 注意事項 -->
+    <section class="card">
+      <h2 class="section-title">登記注意事項</h2>
+      <ol class="rules">
+        <li>本次公益包場共 60 張電影票，採實名制登記，依完成登記先後順序，額滿即轉為候補。</li>
+        <li>每位學生至多登記 2 張：學生本人及 1 名陪同家長。</li>
+        <li>完成登記並獲確認者，請務必準時出席，珍惜公益資源。</li>
+        <li>電影票僅限登記者本人使用，領票後不得販售或轉讓他人。</li>
+        <li>請確認當日能夠出席後再行填寫；若臨時無法出席，請盡早於本頁「查詢・取消」釋出名額，讓候補者遞補。</li>
+        <li>報名時間：即日起至 115 年 12 月 5 日（星期六）下午 4 時止，額滿將提前截止。</li>
+      </ol>
+    </section>
+
+    <!-- 登記 / 查詢 -->
+    <section class="card" id="formCard">
+      <div class="tabs" role="tablist">
+        <button class="on" data-tab="reg" role="tab">我要登記</button>
+        <button data-tab="lookup" role="tab">查詢・取消</button>
+      </div>
+
+      <!-- 登記 -->
+      <div id="tab-reg">
+        <form id="regForm" class="form" novalidate>
+          <div class="field">
+            <label for="grade">學生年級<em>*</em></label>
+            <select id="grade" required><option value="">請選擇</option></select>
+          </div>
+          <div class="field">
+            <label for="studentName">學生姓名<em>*</em></label>
+            <input id="studentName" autocomplete="off" maxlength="20" placeholder="請填寫全名" required>
+          </div>
+          <div class="field full">
+            <label>登記張數<em>*</em></label>
+            <div class="choice">
+              <label><input type="radio" name="tickets" value="1"><span class="n">1</span><span class="txt"><b>1 張</b><span>學生本人</span></span></label>
+              <label><input type="radio" name="tickets" value="2" checked><span class="n">2</span><span class="txt"><b>2 張</b><span>學生本人＋1 名陪同家長</span></span></label>
+            </div>
+          </div>
+          <div class="field">
+            <label for="parentName">家長姓名<em>*</em></label>
+            <input id="parentName" autocomplete="name" maxlength="20" placeholder="陪同或聯絡家長" required>
+          </div>
+          <div class="field">
+            <label for="phone">家長手機<em>*</em></label>
+            <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="09xxxxxxxx" required>
+            <span class="hint">取消登記時需輸入手機末四碼驗證</span>
+          </div>
+          <label class="agree" style="grid-column:1/-1">
+            <input type="checkbox" id="agree">
+            <span>我已閱讀注意事項，確認當日能準時出席，電影票僅限本人使用，不販售、不轉讓。</span>
+          </label>
+          <div class="field full">
+            <button class="btn btn-primary" id="submitBtn" type="submit">送出登記</button>
+          </div>
+        </form>
+        <div class="msg" id="regMsg"></div>
+
+        <div class="result" id="result">
+          <div class="e-ticket">
+            <div class="top">
+              <span class="pill" id="rStatus"></span>
+              <div class="sub">ADMIT · 公益包場</div>
+              <div class="tt">超人再起</div>
+              <div class="sub" style="margin-top:6px">115.12.13（日）16:00 · 斗六環球中華影城</div>
+            </div>
+            <div class="perf"></div>
+            <div class="body">
+              <div class="no"><span>登記序號</span><b id="rSeq"></b></div>
+              <div><span>張數</span><b id="rTickets"></b></div>
+              <div><span>學生</span><b id="rStudent"></b></div>
+              <div><span>家長</span><b id="rParent"></b></div>
+            </div>
+            <div class="foot" id="rNote"></div>
+          </div>
+          <p style="text-align:center;margin-top:18px"><button class="btn btn-ghost btn-sm" id="againBtn" type="button">再登記一位學生</button></p>
+        </div>
+      </div>
+
+      <!-- 查詢・取消 -->
+      <div id="tab-lookup" class="hide">
+        <form id="lookupForm" class="form" novalidate>
+          <div class="field">
+            <label for="lGrade">學生年級</label>
+            <select id="lGrade" required><option value="">請選擇</option></select>
+          </div>
+          <div class="field">
+            <label for="lName">學生姓名</label>
+            <input id="lName" autocomplete="off" maxlength="20" required>
+          </div>
+          <div class="field full">
+            <button class="btn btn-dark" type="submit" style="width:100%">查詢登記狀態</button>
+          </div>
+        </form>
+        <div class="msg" id="lookupMsg"></div>
+        <div class="lookup-result" id="lookupResult">
+          <div class="status-box">
+            <div>
+              <div class="muted" style="font-size:13px" id="lWho"></div>
+              <div style="font-size:18px;font-weight:700;margin-top:2px"><span class="pill" id="lStatus"></span> <span id="lTickets"></span></div>
+            </div>
+          </div>
+          <form id="cancelForm" class="form hide" novalidate style="margin-top:18px">
+            <div class="field">
+              <label for="cPhone4">登記手機末四碼</label>
+              <input id="cPhone4" inputmode="numeric" maxlength="4" placeholder="例：5678">
+            </div>
+            <div class="field" style="justify-content:flex-end">
+              <button class="btn btn-danger" type="submit">取消登記、釋出名額</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    讓我們一起走進電影院，看見生命的韌性，感受重生的力量 <span class="heart">❤</span><br>
+    雲林縣古坑鄉華南實驗國民小學 · 家長會 · 斗六東區扶輪社
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
