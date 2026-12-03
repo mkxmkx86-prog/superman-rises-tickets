@@ -369,3 +369,17 @@ footer .heart { color: var(--rose); }
   .seat { width: 16px; height: 15px; }
   .aisle { width: 6px; }
 }
+
+/* 本校專屬提醒 */
+.exclusive {
+  display: flex; gap: 14px; align-items: flex-start;
+  margin: -4px 0 22px; padding: 14px 16px; border-radius: 14px;
+  background: linear-gradient(135deg, #2a2440, var(--night));
+  color: rgba(255, 255, 255, .86); font-size: 14px; line-height: 1.65;
+}
+.exclusive b {
+  flex: none; padding: 3px 10px; border-radius: 99px; font-size: 12.5px; letter-spacing: .1em;
+  background: linear-gradient(135deg, var(--glow), var(--dawn)); color: #2a1a05; margin-top: 1px;
+}
+.exclusive strong { color: var(--glow); font-weight: 700; }
+@media (max-width: 760px) { .exclusive { flex-direction: column; gap: 8px; } }

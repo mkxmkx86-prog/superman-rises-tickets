@@ -1,9 +1,11 @@
-import { app, db, configured, EVENT, STATUS, fmtTime, esc, renderSeats } from "./common.js";
+import { app, db, configured, EVENT, STATUS, fmtTime, esc, renderSeats, makeFamilyApi, AppError, regId } from "./common.js";
+import { firebaseConfig } from "./config.js";
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-  collection, doc, onSnapshot, runTransaction, setDoc, serverTimestamp, getDocs,
+  getFirestore, collection, doc, onSnapshot, runTransaction, setDoc, serverTimestamp, getDocs, getDoc, deleteDoc,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const $ = (id) => document.getElementById(id);
@@ -302,4 +304,113 @@ $("printBtn").onclick = () => {
     <tbody>${list.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.grade)}</td><td>${esc(r.studentName)}</td><td>${esc(r.parentName)}</td><td style="text-align:center">${r.tickets}</td><td class="sign"></td></tr>`).join("")}</tbody></table>
     <div class="ps-sum">列印時間：${new Date().toLocaleString("zh-TW")}</div>`;
   window.print();
+};
+
+/* ============================================================
+   系統檢測：以「未登入的家長身分」在正式系統跑完整流程
+   ============================================================ */
+$("testClose").onclick = () => $("testDialog").close();
+$("selfTestBtn").onclick = async () => {
+  const list = $("testList"), sum = $("testSummary");
+  list.innerHTML = ""; sum.textContent = "檢測中…"; sum.className = "";
+  $("testClose").disabled = true;
+  $("testDialog").showModal();
+  let fails = 0;
+  const step = (label) => {
+    const li = document.createElement("li");
+    li.className = "run";
+    li.innerHTML = `<span class="ic"></span><div>${esc(label)}<small></small></div>`;
+    list.appendChild(li);
+    const end = (cls, icon, note) => { li.className = cls; li.querySelector(".ic").textContent = icon; li.querySelector("small").textContent = note || ""; };
+    return {
+      ok: (n) => end("ok", "✓", n),
+      fail: (n) => { fails++; end("fail", "✕", n); },
+      skip: (n) => end("skip", "–", n),
+    };
+  };
+  const expectBlocked = async (fn) => {
+    try { await fn(); return false; } catch (e) { return e instanceof AppError || e.code === "permission-denied"; }
+  };
+
+  if (!configured) {
+    step("預覽模式").skip("尚未設定 Firebase，無法對正式系統檢測");
+    sum.textContent = ""; $("testClose").disabled = false; return;
+  }
+
+  // 第二個 Firebase 實例：不登入 → 權限與一般家長完全相同
+  const probeApp = getApps().find((a) => a.name === "probe") || initializeApp(firebaseConfig, "probe");
+  const probeDb = getFirestore(probeApp);
+  const fam = makeFamilyApi(probeDb);
+  const stamp = String(Date.now()).slice(-6);
+  const t = { grade: "系統檢測", studentName: `測試${stamp}`, tickets: 1, parentName: "系統檢測", phone: `0900${stamp}` };
+  const p4 = t.phone.slice(-4);
+  const tid = await regId(t.grade, t.studentName);
+  let registered = false;
+
+  try {
+    // 1. 公開讀取統計
+    let s = step("家長端讀取剩餘名額");
+    const c0 = await getDoc(doc(probeDb, "meta", "counter"));
+    if (!c0.exists()) { s.fail("尚未開放登記：請先按上方「立即開放登記」"); throw "stop"; }
+    const before = c0.data();
+    s.ok(`正取 ${before.confirmed} 張、候補 ${before.waitlist} 張`);
+
+    // 2. 登記
+    s = step("家長登記（1 張）");
+    if (Date.now() >= new Date(EVENT.regDeadline)) {
+      const blocked = await expectBlocked(() => fam.register(t));
+      blocked ? s.ok("已過報名截止時間，系統正確拒收登記") : s.fail("已過截止時間卻仍可登記！");
+      registered = !blocked;
+      throw "stop";
+    }
+    try { const r = await fam.register(t); registered = true; s.ok(`登記成功，狀態：${STATUS[r.status].label}`); }
+    catch (e) { s.fail(e.message || e.code); throw "stop"; }
+
+    // 3. 重複登記
+    s = step("同一學生重複登記會被擋下");
+    (await expectBlocked(() => fam.register(t))) ? s.ok("已擋下") : s.fail("竟然可以重複登記！");
+
+    // 4. 查詢
+    s = step("家長查詢登記狀態");
+    const lk = await fam.lookup(t.grade, t.studentName);
+    lk && lk.status !== "cancelled" ? s.ok(`查得：${STATUS[lk.status].label} ${lk.tickets} 張`) : s.fail("查不到剛登記的資料");
+
+    // 5. 個資保護
+    s = step("一般人讀不到家長個資");
+    (await expectBlocked(() => getDoc(doc(probeDb, "pii", tid)))) ? s.ok("姓名與手機受保護") : s.fail("個資外洩！請檢查安全規則");
+
+    // 6. 錯誤末四碼
+    s = step("用錯誤手機末四碼取消會被擋下");
+    (await expectBlocked(() => fam.cancel(t.grade, t.studentName, p4 === "0000" ? "1111" : "0000"))) ? s.ok("已擋下") : s.fail("錯誤末四碼竟可取消！");
+
+    // 7. 正確取消
+    s = step("用正確手機末四碼取消");
+    try { await fam.cancel(t.grade, t.studentName, p4); s.ok("取消成功，名額已釋出"); }
+    catch (e) { s.fail(e.message || e.code); }
+
+    // 8. 統計還原
+    s = step("剩餘名額統計正確還原");
+    const after = (await getDoc(doc(probeDb, "meta", "counter"))).data();
+    after.confirmed === before.confirmed && after.waitlist === before.waitlist
+      ? s.ok("與檢測前相同")
+      : s.skip(`檢測前 ${before.confirmed}/${before.waitlist}，檢測後 ${after.confirmed}/${after.waitlist}（期間可能有家長登記，請按「重新校正統計」確認）`);
+  } catch (e) {
+    if (e !== "stop") { console.error(e); step("檢測中斷").fail(e.message || String(e)); }
+  }
+
+  // 9. 清除測試資料（管理者權限）
+  if (registered) {
+    const s = step("刪除測試資料");
+    try {
+      await deleteDoc(doc(db, "pii", tid));
+      await deleteDoc(doc(db, "regs", tid));
+      const p = rows.find((r) => r.id === tid);
+      if (p && p.status !== "cancelled") await api.recalc();   // 萬一沒取消成功，重算統計
+      s.ok("名單中不會留下檢測紀錄");
+    } catch (e) { s.fail(e.message || e.code); }
+  }
+
+  sum.textContent = fails ? `有 ${fails} 項未通過，請截圖給系統管理者` : "全部通過，系統運作正常 ✓";
+  sum.className = fails ? "fail" : "ok";
+  $("testClose").disabled = false;
 };

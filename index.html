@@ -3,8 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>《超人再起》公益包場｜電影票登記</title>
-  <meta name="description" content="華南師生及家長公益包場：公益紀錄片《超人再起》電影票實名登記。">
+  <title>【華南實驗國小專屬】《超人再起》公益包場｜電影票登記</title>
+  <meta name="description" content="僅限雲林縣華南實驗國小在學學生及其家長登記。公益紀錄片《超人再起》115/12/13 公益包場電影票實名登記，非本校人士請勿登記。">
+  <meta property="og:title" content="【華南實驗國小專屬】《超人再起》公益包場登記">
+  <meta property="og:description" content="僅限華南實驗國小在學學生及家長登記，請勿轉傳校外。非本校登記將由學校取消。">
+  <meta property="og:type" content="website">
   <meta name="theme-color" content="#0d1222">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='40' r='18' fill='%23f0a64b'/><path d='M32 6v10M14 14l6 6M50 14l-6 6' stroke='%23f0a64b' stroke-width='5' stroke-linecap='round'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +21,7 @@
   <div id="demoBanner" class="banner hide">預覽模式：尚未設定 Firebase，資料不會真的送出</div>
 
   <header class="hero">
-    <span class="eyebrow">電影公益包場邀請</span>
+    <span class="eyebrow">華南實驗國小 · 師生家長專屬</span>
     <h1><small>公益紀錄片</small>超人再起</h1>
     <div class="motto">見光・重生・走出去</div>
     <p class="lead">每個人生命中，都可能有一段不容易的日子；但只要願意再給自己一次機會，就有可能重新看見希望。誠摯邀請華南師生及家長，一起走進電影院，看見生命的力量。</p>
@@ -76,6 +79,7 @@
     <section class="card">
       <h2 class="section-title">登記注意事項</h2>
       <ol class="rules">
+        <li><b>僅限華南實驗國小在學學生及其家長登記</b>，請勿轉傳校外。</li>
         <li>本次公益包場共 60 張電影票，採實名制登記，依完成登記先後順序，額滿即轉為候補。</li>
         <li>每位學生至多登記 2 張：學生本人及 1 名陪同家長。</li>
         <li>完成登記並獲確認者，請務必準時出席，珍惜公益資源。</li>
@@ -87,6 +91,10 @@
 
     <!-- 登記 / 查詢 -->
     <section class="card" id="formCard">
+      <div class="exclusive">
+        <b>本校專屬登記</b>
+        <span>本次公益包場僅限<strong>雲林縣古坑鄉華南實驗國民小學</strong>在學學生及其家長登記。請勿將連結轉傳校外；非本校學生之登記，學校將逕行取消，敬請見諒。</span>
+      </div>
       <div class="tabs" role="tablist">
         <button class="on" data-tab="reg" role="tab">我要登記</button>
         <button data-tab="lookup" role="tab">查詢・取消</button>
@@ -121,7 +129,7 @@
           </div>
           <label class="agree" style="grid-column:1/-1">
             <input type="checkbox" id="agree">
-            <span>我已閱讀注意事項，確認當日能準時出席，電影票僅限本人使用，不販售、不轉讓。</span>
+            <span>我確認為<b>華南實驗國小在學學生之家長</b>，已閱讀注意事項，當日能準時出席，電影票僅限本人使用，不販售、不轉讓。</span>
           </label>
           <div class="field full">
             <button class="btn btn-primary" id="submitBtn" type="submit">送出登記</button>
@@ -257,6 +265,7 @@
       <div class="toolbar">
         <h2 class="section-title" style="margin:0">登記名單</h2>
         <div class="tools">
+          <button class="btn btn-sm btn-dark" id="selfTestBtn" title="以家長身分跑一次完整流程，測試資料會自動刪除">系統檢測</button>
           <button class="btn btn-sm btn-primary-sm" id="autoPromote">依序遞補候補</button>
           <button class="btn btn-sm btn-ghost" id="printBtn">列印領票簽收單</button>
           <button class="btn btn-sm btn-ghost" id="csvBtn">匯出 Excel (CSV)</button>
@@ -288,6 +297,12 @@
   <!-- 列印用：領票簽收單 -->
   <section id="printSheet" class="print-only"></section>
   <div class="toast" id="toast"></div>
+  <dialog id="testDialog" class="test-dialog">
+    <h3>系統檢測</h3>
+    <p class="muted">以「家長身分」在正式系統跑一次完整流程：登記 → 查詢 → 取消，最後自動刪除測試資料，不影響真實名單。</p>
+    <ol id="testList" class="test-list"></ol>
+    <div class="test-foot"><span id="testSummary"></span><button class="btn btn-sm btn-ghost" id="testClose">關閉</button></div>
+  </dialog>
 
   <script type="module" src="js/app.js"></script>
 </body>

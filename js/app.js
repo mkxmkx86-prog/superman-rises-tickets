@@ -1,82 +1,13 @@
-import { db, configured, EVENT, regId, normName, STATUS, renderSeats } from "./common.js";
-import {
-  doc, onSnapshot, runTransaction, getDoc, serverTimestamp,
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { db, configured, EVENT, regId, normName, STATUS, renderSeats, makeFamilyApi, AppError } from "./common.js";
 
 const $ = (id) => document.getElementById(id);
 const CAP = EVENT.capacity;
 const regDeadline = new Date(EVENT.regDeadline);
 const cancelDeadline = new Date(EVENT.cancelDeadline);
 
-class AppError extends Error {}
-
 /* ============================================================
    後端：Firestore（正式）或記憶體（預覽模式）
    ============================================================ */
-const real = {
-  watch(cb) {
-    return onSnapshot(doc(db, "meta", "counter"),
-      (s) => cb(s.exists() ? s.data() : null),
-      () => cb(null));
-  },
-  async register(f) {
-    const id = await regId(f.grade, f.studentName);
-    const cRef = doc(db, "meta", "counter"), rRef = doc(db, "regs", id), pRef = doc(db, "pii", id);
-    return runTransaction(db, async (tx) => {
-      const c = await tx.get(cRef);
-      if (!c.exists()) throw new AppError("登記系統尚未開放，請稍後再試。");
-      const r = await tx.get(rRef);
-      if (r.exists() && r.data().status !== "cancelled") {
-        throw new AppError(`這位學生已經登記過了（目前狀態：${STATUS[r.data().status].label}，${r.data().tickets} 張）。如需更改張數，請先取消後重新登記。`);
-      }
-      const cd = c.data();
-      const seq = cd.seq + 1;
-      const status = cd.waitlist === 0 && cd.confirmed + f.tickets <= CAP ? "confirmed" : "waitlist";
-      const now = serverTimestamp();
-      tx.set(cRef, {
-        confirmed: cd.confirmed + (status === "confirmed" ? f.tickets : 0),
-        waitlist: cd.waitlist + (status === "waitlist" ? f.tickets : 0),
-        seq, lastId: id, updatedAt: now,
-      });
-      tx.set(rRef, { status, tickets: f.tickets, seq, updatedAt: now });
-      tx.set(pRef, {
-        grade: f.grade, studentName: f.studentName, tickets: f.tickets,
-        parentName: f.parentName, phone: f.phone, phone4: f.phone.slice(-4),
-        status, seq, no: seq, createdAt: now, updatedAt: now,
-      });
-      return { status, seq };
-    });
-  },
-  async lookup(grade, name) {
-    const s = await getDoc(doc(db, "regs", await regId(grade, name)));
-    return s.exists() ? s.data() : null;
-  },
-  async cancel(grade, name, phone4) {
-    const id = await regId(grade, name);
-    const cRef = doc(db, "meta", "counter"), rRef = doc(db, "regs", id), pRef = doc(db, "pii", id);
-    try {
-      await runTransaction(db, async (tx) => {
-        const c = await tx.get(cRef);
-        const r = await tx.get(rRef);
-        if (!r.exists() || r.data().status === "cancelled") throw new AppError("查無有效的登記資料。");
-        const cd = c.data(), rd = r.data();
-        const seq = cd.seq + 1;
-        const now = serverTimestamp();
-        tx.update(cRef, {
-          confirmed: cd.confirmed - (rd.status === "confirmed" ? rd.tickets : 0),
-          waitlist: cd.waitlist - (rd.status === "waitlist" ? rd.tickets : 0),
-          seq, lastId: id, updatedAt: now,
-        });
-        tx.update(rRef, { status: "cancelled", seq, updatedAt: now });
-        tx.update(pRef, { status: "cancelled", seq, updatedAt: now, proof: phone4 });
-      });
-    } catch (e) {
-      if (e.code === "permission-denied") throw new AppError("手機末四碼與登記資料不符，或已超過取消期限。");
-      throw e;
-    }
-  },
-};
-
 // 預覽模式：資料只存在記憶體，方便先看介面
 const demo = (() => {
   const counter = { confirmed: 41, waitlist: 0, seq: 23 };
@@ -109,7 +40,7 @@ const demo = (() => {
   };
 })();
 
-const api = configured ? real : demo;
+const api = configured ? makeFamilyApi(db) : demo;
 if (!configured) $("demoBanner").classList.remove("hide");
 
 /* ============================================================
@@ -121,7 +52,7 @@ function route() {
   $("publicView").classList.toggle("hide", isAdmin);
   $("adminView").classList.toggle("hide", !isAdmin);
   document.body.classList.toggle("admin", isAdmin);
-  document.title = isAdmin ? "《超人再起》取票統計｜主任後台" : "《超人再起》公益包場｜電影票登記";
+  document.title = isAdmin ? "《超人再起》取票統計｜主任後台" : "【華南實驗國小專屬】《超人再起》公益包場｜電影票登記";
   if (isAdmin && !adminLoaded) { adminLoaded = true; import("./admin.js"); }
   window.scrollTo(0, 0);
 }

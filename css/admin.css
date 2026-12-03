@@ -120,3 +120,26 @@ body.admin { background: #f6f1e6; }
 .staff-link { display: inline-block; margin-top: 14px; font-size: 12px; color: var(--ink-soft); opacity: .55; text-decoration: none; letter-spacing: .1em; }
 .staff-link:hover { opacity: 1; color: var(--dawn-deep); }
 .who a.back { background: rgba(255, 255, 255, .12); color: #fff; border: 1px solid rgba(255, 255, 255, .25); text-decoration: none; }
+
+/* 系統檢測視窗 */
+.test-dialog {
+  width: min(520px, calc(100vw - 32px)); border: 0; border-radius: var(--radius); padding: 24px 26px;
+  box-shadow: 0 30px 80px -20px rgba(13, 18, 34, .6); font-family: var(--sans); color: var(--ink);
+}
+.test-dialog::backdrop { background: rgba(13, 18, 34, .55); backdrop-filter: blur(2px); }
+.test-dialog h3 { font-family: var(--serif); font-size: 22px; margin: 0 0 4px; }
+.test-dialog p { font-size: 13.5px; margin: 0 0 16px; }
+.test-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+.test-list li { display: grid; grid-template-columns: 26px 1fr; gap: 8px; padding: 9px 4px; border-bottom: 1px dashed var(--line); font-size: 14.5px; }
+.test-list li .ic { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; background: var(--line); }
+.test-list li.run .ic { background: none; border: 2.5px solid var(--line); border-top-color: var(--dawn); animation: spin .8s linear infinite; width: 18px; height: 18px; margin: 2px; }
+.test-list li.ok .ic { background: var(--ok); }
+.test-list li.fail .ic { background: #c8513a; }
+.test-list li.skip .ic { background: var(--off); }
+.test-list li small { display: block; color: var(--ink-soft); font-size: 12.5px; }
+.test-list li.fail small { color: #b8442d; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.test-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; gap: 12px; }
+#testSummary { font-weight: 700; }
+#testSummary.ok { color: var(--ok); }
+#testSummary.fail { color: #b8442d; }
