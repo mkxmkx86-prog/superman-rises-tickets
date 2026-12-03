@@ -137,7 +137,7 @@ function updateOpenState() {
   const closed = Date.now() >= regDeadline;
   const full = lastCounter && (lastCounter.confirmed >= CAP || lastCounter.waitlist > 0);
   if (closed) { pill.className = "pill closed"; pill.textContent = "登記已截止"; }
-  else if (!lastCounter) { pill.className = "pill off"; pill.textContent = "連線中…"; }
+  else if (!lastCounter) { pill.className = "pill off"; pill.textContent = "尚未開放登記"; }
   else if (full) { pill.className = "pill wait"; pill.textContent = "正取已額滿，開放候補登記"; }
   else { pill.className = "pill ok"; pill.textContent = "登記開放中"; }
   $("submitBtn").disabled = closed;
